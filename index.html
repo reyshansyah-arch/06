@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Render Table JSON</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .container {
+            width: 60%;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        button {
+            padding: 5px 10px;
+            margin: 2px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .edit { background: orange; color: white; }
+        .delete { background: red; color: white; }
+        .add { background: green; color: white; margin-bottom: 10px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Data Table (Render JSON)</h2>
+
+        <button class="add" onclick="tambahData()">Tambah Data</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // =========================
+        // DATA (JSON)
+        // =========================
+        let data = [
+            { id: 1, nama: "satu" },
+            { id: 2, nama: "dua" },
+            { id: 3, nama: "tiga" }
+        ];
+
+        // =========================
+        // RENDER TABLE (DRY)
+        // =========================
+        function renderTable() {
+            const tbody = document.getElementById("table-body");
+            tbody.innerHTML = "";
+
+            data.forEach((item, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td>${item.nama}</td>
+                        <td>
+                            <button class="edit" onclick="editData(${index})">Edit</button>
+                            <button class="delete" onclick="hapusData(${index})">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // =========================
+        // TAMBAH DATA
+        // =========================
+        function tambahData() {
+            const nama = prompt("Masukkan nama:");
+            if (nama) {
+                const idBaru = data.length > 0 ? data[data.length - 1].id + 1 : 1;
+                data.push({ id: idBaru, nama: nama });
+                renderTable();
+            }
+        }
+
+        // =========================
+        // EDIT DATA
+        // =========================
+        function editData(index) {
+            const namaBaru = prompt("Edit nama:", data[index].nama);
+            if (namaBaru) {
+                data[index].nama = namaBaru;
+                renderTable();
+            }
+        }
+
+        // =========================
+        // HAPUS DATA
+        // =========================
+        function hapusData(index) {
+            if (confirm("Yakin ingin menghapus?")) {
+                data.splice(index, 1);
+                renderTable();
+            }
+        }
+
+        // =========================
+        // INIT
+        // =========================
+        renderTable();
+    </script>
+
+</body>
+</html>
