@@ -1,153 +1,198 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <title>Render Table JSON</title>
+<meta charset="UTF-8">
+<title>Reusable Render JSON</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 0;
-        }
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+}
 
-        h2 {
-            text-align: center;
-            margin-top: 20px;
-        }
+.container {
+    width: 80%;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
 
-        .container {
-            width: 60%;
-            margin: 20px auto;
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-        }
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+}
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}
+th {
+    background: #007bff;
+    color: white;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+/* LIST */
+.list {
+    margin-bottom: 30px;
+}
+.list-item {
+    background: #eee;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 5px;
+}
 
-        th, td {
-            border: 1px solid #ccc;
-            padding: 10px;
-            text-align: center;
-        }
+/* CARD */
+.card-container {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    width: 150px;
+    box-shadow: 0 0 5px rgba(0,0,0,0.2);
+}
 
-        th {
-            background: #007bff;
-            color: white;
-        }
+button {
+    padding: 5px 10px;
+    margin: 2px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.edit { background: orange; color: white; }
+.delete { background: red; color: white; }
+.add { background: green; color: white; margin-bottom: 10px; }
 
-        tr:nth-child(even) {
-            background: #f2f2f2;
-        }
-
-        button {
-            padding: 5px 10px;
-            margin: 2px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        .edit { background: orange; color: white; }
-        .delete { background: red; color: white; }
-        .add { background: green; color: white; margin-bottom: 10px; }
-
-    </style>
+</style>
 </head>
 <body>
 
-    <div class="container">
-        <h2>Data Table (Render JSON)</h2>
+<div class="container">
+    <h2>Reusable Render (Table, List, Card)</h2>
 
-        <button class="add" onclick="tambahData()">Tambah Data</button>
+    <button class="add" onclick="tambahData()">Tambah Data</button>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nama</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody id="table-body"></tbody>
-        </table>
-    </div>
+    <!-- TABLE 1 -->
+    <h3>Table 1</h3>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Nama</th><th>Aksi</th></tr>
+        </thead>
+        <tbody id="table1"></tbody>
+    </table>
 
-    <script>
-        // =========================
-        // DATA (JSON)
-        // =========================
-        let data = [
-            { id: 1, nama: "satu" },
-            { id: 2, nama: "dua" },
-            { id: 3, nama: "tiga" }
-        ];
+    <!-- TABLE 2 -->
+    <h3>Table 2 (Reuse)</h3>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Nama</th><th>Aksi</th></tr>
+        </thead>
+        <tbody id="table2"></tbody>
+    </table>
 
-        // =========================
-        // RENDER TABLE (DRY)
-        // =========================
-        function renderTable() {
-            const tbody = document.getElementById("table-body");
-            tbody.innerHTML = "";
+    <!-- LIST -->
+    <h3>List View</h3>
+    <div id="listView" class="list"></div>
 
-            data.forEach((item, index) => {
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${item.id}</td>
-                        <td>${item.nama}</td>
-                        <td>
-                            <button class="edit" onclick="editData(${index})">Edit</button>
-                            <button class="delete" onclick="hapusData(${index})">Hapus</button>
-                        </td>
-                    </tr>
-                `;
-            });
-        }
+    <!-- CARD -->
+    <h3>Card View</h3>
+    <div id="cardView" class="card-container"></div>
 
-        // =========================
-        // TAMBAH DATA
-        // =========================
-        function tambahData() {
-            const nama = prompt("Masukkan nama:");
-            if (nama) {
-                const idBaru = data.length > 0 ? data[data.length - 1].id + 1 : 1;
-                data.push({ id: idBaru, nama: nama });
-                renderTable();
-            }
-        }
+</div>
 
-        // =========================
-        // EDIT DATA
-        // =========================
-        function editData(index) {
-            const namaBaru = prompt("Edit nama:", data[index].nama);
-            if (namaBaru) {
-                data[index].nama = namaBaru;
-                renderTable();
-            }
-        }
+<script>
 
-        // =========================
-        // HAPUS DATA
-        // =========================
-        function hapusData(index) {
-            if (confirm("Yakin ingin menghapus?")) {
-                data.splice(index, 1);
-                renderTable();
-            }
-        }
+// =========================
+// DATA
+// =========================
+let data = [
+    { id: 1, nama: "satu" },
+    { id: 2, nama: "dua" },
+    { id: 3, nama: "tiga" }
+];
 
-        // =========================
-        // INIT
-        // =========================
-        renderTable();
-    </script>
+// =========================
+// CORE RENDER ENGINE (DRY)
+// =========================
+function render(data, targetId, templateFn) {
+    const el = document.getElementById(targetId);
+    el.innerHTML = data.map((item, index) => templateFn(item, index)).join("");
+}
+
+// =========================
+// TEMPLATE (MODULAR)
+// =========================
+const tableTemplate = (item, index) => `
+<tr>
+    <td>${item.id}</td>
+    <td>${item.nama}</td>
+    <td>
+        <button class="edit" onclick="editData(${index})">Edit</button>
+        <button class="delete" onclick="hapusData(${index})">Hapus</button>
+    </td>
+</tr>`;
+
+const listTemplate = (item, index) => `
+<div class="list-item">
+    ${item.id} - ${item.nama}
+</div>`;
+
+const cardTemplate = (item, index) => `
+<div class="card">
+    <h4>${item.nama}</h4>
+    <p>ID: ${item.id}</p>
+</div>`;
+
+// =========================
+// RENDER ALL VIEW
+// =========================
+function renderAll() {
+    render(data, "table1", tableTemplate);
+    render(data, "table2", tableTemplate); // reuse
+    render(data, "listView", listTemplate);
+    render(data, "cardView", cardTemplate);
+}
+
+// =========================
+// CRUD
+// =========================
+function tambahData() {
+    const nama = prompt("Masukkan nama:");
+    if (nama) {
+        const idBaru = data.length ? data[data.length - 1].id + 1 : 1;
+        data.push({ id: idBaru, nama });
+        renderAll();
+    }
+}
+
+function editData(index) {
+    const namaBaru = prompt("Edit nama:", data[index].nama);
+    if (namaBaru) {
+        data[index].nama = namaBaru;
+        renderAll();
+    }
+}
+
+function hapusData(index) {
+    if (confirm("Yakin hapus?")) {
+        data.splice(index, 1);
+        renderAll();
+    }
+}
+
+// =========================
+// INIT
+// =========================
+renderAll();
+
+</script>
 
 </body>
 </html>
